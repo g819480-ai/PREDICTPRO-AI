@@ -1,9 +1,12 @@
 
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { pool, ensureDatabase } from "@/lib/db";
 import { createSession } from "@/lib/auth";
 
 export const runtime = "nodejs";
+
+const APP_URL = "https://predictpro-ai.onrender.com";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -11,17 +14,12 @@ export async function GET(request: Request) {
   const state = url.searchParams.get("state");
   const returnedError = url.searchParams.get("error");
 
-  const cookieState = request.headers
-    .get("cookie")
-    ?.split("; ")
-    .find((item) => item.startsWith("pp_google_state="))
-    ?.split("=")
-    .slice(1)
-    .join("=");
+  const cookieStore = await cookies();
+  const cookieState = cookieStore.get("pp_google_state")?.value;
 
   const fail = () => {
     const response = NextResponse.redirect(
-      new URL("/login?error=google_auth_failed", url.origin)
+      new URL("/login?error=google_auth_failed", APP_URL)
     );
     response.cookies.delete("pp_google_state");
     return response;
@@ -32,7 +30,7 @@ export async function GET(request: Request) {
     !code ||
     !state ||
     !cookieState ||
-    state !== decodeURIComponent(cookieState)
+    state !== cookieState
   ) {
     return fail();
   }
@@ -42,6 +40,7 @@ export async function GET(request: Request) {
   const redirectUri = process.env.GOOGLE_REDIRECT_URI;
 
   if (!clientId || !clientSecret || !redirectUri) {
+    console.error("Google OAuth environment variables are missing.");
     return fail();
   }
 
@@ -50,7 +49,9 @@ export async function GET(request: Request) {
       "https://oauth2.googleapis.com/token",
       {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
         body: new URLSearchParams({
           code,
           client_id: clientId,
@@ -62,11 +63,16 @@ export async function GET(request: Request) {
       }
     );
 
-    if (!tokenResponse.ok) return fail();
+    if (!tokenResponse.ok) {
+      console.error("Google token exchange failed:", await tokenResponse.text());
+      return fail();
+    }
 
     const tokenData = await tokenResponse.json();
 
-    if (typeof tokenData.access_token !== "string") return fail();
+    if (typeof tokenData.access_token !== "string") {
+      return fail();
+    }
 
     const profileResponse = await fetch(
       "https://www.googleapis.com/oauth2/v3/userinfo",
@@ -78,7 +84,10 @@ export async function GET(request: Request) {
       }
     );
 
-    if (!profileResponse.ok) return fail();
+    if (!profileResponse.ok) {
+      console.error("Google profile request failed.");
+      return fail();
+    }
 
     const profile = await profileResponse.json();
 
@@ -106,12 +115,14 @@ export async function GET(request: Request) {
 
     const user = result.rows[0];
 
-    if (user.google_sub !== profile.sub) return fail();
+    if (user.google_sub !== profile.sub) {
+      return fail();
+    }
 
     await createSession(user.id);
 
     const response = NextResponse.redirect(
-      new URL("/dashboard", url.origin)
+      new URL("/dashboard", APP_URL)
     );
 
     response.cookies.delete("pp_google_state");
