@@ -794,3 +794,671 @@ footer > span {
   }
 }
 
+/* ========================================
+   PREDICTPRO AI — LUXURY SPORTSBOOK DASHBOARD
+======================================== */
+
+.lux-dashboard {
+  min-height: 100vh;
+  padding: 0 18px;
+  color: #f5f8ff;
+  background:
+    radial-gradient(ellipse at 50% -15%, #183c63 0%, transparent 48%),
+    #07111e;
+}
+
+.lux-container {
+  max-width: 1120px;
+  margin: auto;
+}
+
+.lux-header {
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border-bottom: 1px solid #1e3148;
+}
+
+.lux-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 950;
+  letter-spacing: .7px;
+}
+
+.lux-brand strong {
+  color: #50aaff;
+}
+
+.lux-brand-icon {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(145deg,#258cf3,#1550ad);
+  box-shadow: 0 5px 20px #1477db45;
+  color: white;
+  font-size: 20px;
+  font-weight: 950;
+}
+
+.lux-header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lux-account {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #91aac5;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.lux-account-dot,
+.lux-status-dot {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+  border-radius: 50%;
+  background: #e9ae54;
+}
+
+.lux-account-dot,
+.lux-status-dot.active {
+  background: #46d6a1;
+  box-shadow: 0 0 10px #46d6a180;
+}
+
+.lux-signout {
+  padding: 10px 15px;
+  border: 1px solid #314b69;
+  border-radius: 9px;
+  background: #11243a;
+  color: #c7d9ec;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lux-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  min-height: 275px;
+  margin-top: 27px;
+  padding: 35px 42px;
+  overflow: hidden;
+  border: 1px solid #2c4c6e;
+  border-radius: 20px;
+  background: linear-gradient(110deg,#132d4b,#0d1d31 70%,#102a45);
+}
+
+.lux-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 600px;
+}
+
+.lux-kicker {
+  color: #69b7ff;
+  font-size: 9px;
+  font-weight: 950;
+  letter-spacing: 2px;
+}
+
+.lux-hero h1 {
+  margin: 16px 0 12px;
+  color: white;
+  font-size: clamp(28px,4vw,43px);
+  line-height: 1.15;
+  letter-spacing: -1.7px;
+}
+
+.lux-hero h1 span {
+  color: #64b5ff;
+}
+
+.lux-hero-content > p {
+  max-width: 510px;
+  color: #a5bad1;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.lux-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 23px;
+  color: #8fa9c5;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.lux-hero-meta span:first-child {
+  color: #62d9a9;
+}
+
+.lux-hero-meta i {
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #54dba9;
+}
+
+.lux-hero-art {
+  position: relative;
+  width: 210px;
+  height: 190px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.lux-orbit {
+  position: absolute;
+  border: 1px solid #4a8cc344;
+  border-radius: 50%;
+}
+
+.lux-orbit-one {
+  width: 170px;
+  height: 170px;
+}
+
+.lux-orbit-two {
+  width: 125px;
+  height: 125px;
+}
+
+.lux-hero-ball {
+  position: relative;
+  z-index: 2;
+  font-size: 77px;
+  filter: drop-shadow(0 15px 22px #0008);
+}
+
+.lux-hero-tag {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  padding: 9px 12px;
+  border: 1px solid #426b92;
+  border-radius: 8px;
+  background: #102d4b;
+  color: #b7d8f7;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .7px;
+}
+
+.lux-hero-tag span {
+  color: #65b7ff;
+  margin-right: 5px;
+}
+
+.lux-account-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 18px;
+  padding: 17px 20px;
+  border: 1px solid #203951;
+  border-radius: 12px;
+  background: #0c1a2a;
+}
+
+.lux-muted-label {
+  display: block;
+  margin-bottom: 6px;
+  color: #728da9;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.lux-email {
+  color: #d9e7f6;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.lux-account-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #9ab1c9;
+  font-size: 10px;
+}
+
+.lux-membership {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 25px;
+  margin-top: 18px;
+  padding: 25px;
+  border: 1px solid #2c4d70;
+  border-radius: 15px;
+  background: linear-gradient(110deg,#112741,#0e1b2d);
+}
+
+.lux-membership h2 {
+  margin: 9px 0;
+  font-size: 19px;
+  letter-spacing: -.5px;
+}
+
+.lux-membership-left > p {
+  max-width: 480px;
+  color: #93a9c1;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.lux-membership-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: #b4c8de;
+  font-size: 10px;
+}
+
+.lux-membership-right {
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.lux-price {
+  color: #fff;
+  font-size: 32px;
+  font-weight: 950;
+  letter-spacing: -1px;
+}
+
+.lux-price-active {
+  color: #59d5a5;
+  font-size: 24px;
+}
+
+.lux-membership-right > span {
+  color: #91a9c3;
+  font-size: 10px;
+  text-align: right;
+}
+
+.lux-pay-button {
+  margin-top: 8px;
+  padding: 12px 17px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(100deg,#2689f2,#205fca);
+  color: white;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.lux-pay-button:disabled {
+  opacity: .6;
+}
+
+.lux-payment-message {
+  grid-column: 1 / -1;
+  padding: 11px;
+  border: 1px solid #79533a;
+  border-radius: 8px;
+  background: #30251d;
+  color: #ffcf9a;
+  font-size: 11px;
+}
+
+.lux-section-heading {
+  margin-bottom: 20px;
+}
+
+.lux-section-heading h2 {
+  margin: 9px 0 7px;
+  color: white;
+  font-size: 25px;
+  letter-spacing: -.8px;
+}
+
+.lux-section-heading p {
+  margin: 0;
+  color: #92a8c0;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.lux-features {
+  margin-top: 42px;
+}
+
+.lux-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 15px;
+}
+
+.lux-feature-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #263f5b;
+  border-radius: 15px;
+  background: linear-gradient(145deg,#12243a,#0b1828);
+  transition: transform .2s ease,border-color .2s ease;
+}
+
+.lux-feature-card:hover {
+  transform: translateY(-3px);
+  border-color: #4c8ac0;
+}
+
+.lux-feature-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.lux-feature-icon {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #345c83;
+  border-radius: 11px;
+  background: #163452;
+  color: #7dc3ff;
+  font-size: 20px;
+}
+
+.lux-feature-status {
+  padding: 6px 9px;
+  border-radius: 6px;
+  font-size: 8px;
+  font-weight: 950;
+  letter-spacing: .7px;
+}
+
+.lux-feature-status.green {
+  background: #123a30;
+  color: #66dcb0;
+}
+
+.lux-feature-status.blue {
+  background: #153656;
+  color: #76bdff;
+}
+
+.lux-feature-status.muted {
+  background: #273448;
+  color: #9aabc0;
+}
+
+.lux-feature-number {
+  display: block;
+  margin-top: 20px;
+  color: #6e91b4;
+  font-size: 8px;
+  font-weight: 950;
+  letter-spacing: 1.5px;
+}
+
+.lux-feature-card h3 {
+  margin: 8px 0;
+  color: #f5f8ff;
+  font-size: 17px;
+}
+
+.lux-feature-card > p {
+  min-height: 43px;
+  margin: 0 0 18px;
+  color: #9bafc6;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.lux-feature-button {
+  width: 100%;
+  min-height: 42px;
+  padding: 11px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(100deg,#247fe6,#205fc5);
+  color: white;
+  font-size: 10px;
+  font-weight: 950;
+  cursor: pointer;
+}
+
+.lux-feature-button.disabled {
+  border: 1px solid #354961;
+  background: #1a293b;
+  color: #8296ae;
+  cursor: not-allowed;
+}
+
+.lux-feature-active {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #245344;
+  border-radius: 8px;
+  background: #102e27;
+  color: #6cdbad;
+  font-size: 11px;
+}
+
+.lux-feature-active small {
+  color: #a0c7b9;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.lux-tool-section {
+  margin-top: 48px;
+}
+
+.lux-locked {
+  margin-top: 30px;
+  padding: 40px 20px;
+  border: 1px solid #294663;
+  border-radius: 15px;
+  background: #102238;
+  text-align: center;
+}
+
+.lux-lock-icon {
+  color: #75baff;
+  font-size: 30px;
+}
+
+.lux-locked h2 {
+  margin: 12px 0;
+  font-size: 21px;
+}
+
+.lux-locked p {
+  color: #a1b4ca;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.lux-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 55px;
+  padding: 24px 0;
+  border-top: 1px solid #20334a;
+}
+
+.lux-footer-brand {
+  font-size: 12px;
+}
+
+.lux-footer-brand .lux-brand-icon {
+  width: 29px;
+  height: 29px;
+  font-size: 15px;
+}
+
+.lux-footer p,
+.lux-footer > span {
+  color: #748ba5;
+  font-size: 9px;
+  line-height: 1.7;
+}
+
+@media(max-width:700px) {
+  .lux-dashboard {
+    padding: 0 13px;
+  }
+
+  .lux-header {
+    min-height: 68px;
+  }
+
+  .lux-brand {
+    font-size: 13px;
+  }
+
+  .lux-brand-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 17px;
+  }
+
+  .lux-header-right {
+    gap: 8px;
+  }
+
+  .lux-account {
+    font-size: 8px;
+  }
+
+  .lux-signout {
+    padding: 9px 10px;
+    font-size: 9px;
+  }
+
+  .lux-hero {
+    min-height: 245px;
+    margin-top: 17px;
+    padding: 24px 19px;
+  }
+
+  .lux-hero h1 {
+    font-size: 28px;
+  }
+
+  .lux-hero-content > p {
+    font-size: 11px;
+  }
+
+  .lux-hero-art {
+    position: absolute;
+    right: -55px;
+    bottom: 4px;
+    width: 145px;
+    height: 140px;
+    opacity: .22;
+  }
+
+  .lux-hero-ball {
+    font-size: 60px;
+  }
+
+  .lux-orbit-one {
+    width: 130px;
+    height: 130px;
+  }
+
+  .lux-orbit-two {
+    width: 95px;
+    height: 95px;
+  }
+
+  .lux-account-strip {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .lux-membership {
+    grid-template-columns: 1fr;
+    gap: 17px;
+    padding: 19px;
+  }
+
+  .lux-membership-right {
+    align-items: flex-start;
+  }
+
+  .lux-membership-right > span {
+    text-align: left;
+  }
+
+  .lux-feature-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .lux-features {
+    margin-top: 32px;
+  }
+
+  .lux-tool-section {
+    margin-top: 36px;
+  }
+
+  .lux-section-heading h2 {
+    font-size: 22px;
+  }
+
+  .lux-feature-card {
+    padding: 19px;
+  }
+
+  .lux-feature-card > p {
+    min-height: 0;
+  }
+
+  .lux-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 35px;
+  }
+
+  .lux-footer p {
+    max-width: 300px;
+  }
+}
+
