@@ -1574,9 +1574,12 @@ footer > span {
 }
 
 .pp-hero-image {
-  background-image: url("/predictpro-football-hero.webp");
+  background-image:
+    linear-gradient(90deg, rgba(3, 8, 30, 0.88), rgba(3, 8, 30, 0.25)),
+    url("https://raw.githubusercontent.com/g819480-ai/PREDICTPRO-AI/main/public/7469E54D-BA05-4CEB-B8C8-8226F104F8EC.png");
   background-size: cover;
-  background-position: center 45%;
+  background-position: center;
+  background-repeat: no-repeat;
   animation: pp-image-zoom 18s ease-in-out infinite alternate;
 }
 
