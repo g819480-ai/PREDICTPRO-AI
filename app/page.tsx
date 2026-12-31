@@ -19,16 +19,16 @@ export default function Home() {
         </Link>
 
         <nav>
-          <a href="#features">Features</a>
+          <a href="#how">Features</a>
           <a href="#how">How it works</a>
           <a href="#membership">Membership</a>
         </nav>
 
         <div className="auth-buttons">
-          <Link href="/sign-in" className="signin">
+          <Link href="/login" className="signin">
             Sign In
           </Link>
-          <Link href="/sign-up" className="signup">
+          <Link href="/signup" className="signup">
             Sign Up <ArrowRight size={15} />
           </Link>
         </div>
@@ -49,12 +49,11 @@ export default function Home() {
           <p>
             Upload your SportyBet screenshot and let
             PredictPro AI analyse the matches, identify
-            betting markets and suggest selections with
-            clear explanations.
+            betting markets and explain potential risks.
           </p>
 
           <div className="hero-actions">
-            <Link href="/sign-up" className="primary-button">
+            <Link href="/signup" className="primary-button">
               Get Started <ArrowRight size={17} />
             </Link>
 
@@ -72,7 +71,7 @@ export default function Home() {
         <div className="preview-card">
           <div className="preview-header">
             <span><BrainCircuit size={18} /> PREDICTPRO AI</span>
-            <span className="demo">DEMO</span>
+            <span className="demo">PREVIEW</span>
           </div>
 
           <div className="upload-area">
@@ -80,19 +79,19 @@ export default function Home() {
               <Upload size={28} />
             </div>
             <h3>Screenshot Analysis</h3>
-            <p>Upload your betting screenshot</p>
+            <p>Upload your betting screenshot from your dashboard</p>
             <span>PNG, JPG or JPEG</span>
           </div>
 
           <div className="analysis">
-            <span className="analysis-label">AI ANALYSIS PREVIEW</span>
+            <span className="analysis-label">WHAT THE ANALYSIS COVERS</span>
             <div className="analysis-row">
               <span>Match identification</span>
-              <strong>AI powered</strong>
+              <strong>AI vision</strong>
             </div>
             <div className="analysis-row">
               <span>Market evaluation</span>
-              <strong>Available</strong>
+              <strong>AI review</strong>
             </div>
             <div className="analysis-row">
               <span>Risk assessment</span>
@@ -101,7 +100,7 @@ export default function Home() {
           </div>
 
           <p className="demo-note">
-            Example interface. No real prediction is displayed.
+            Sign up to access your dashboard. Analysis is available after verified membership.
           </p>
         </div>
       </section>
@@ -138,7 +137,7 @@ export default function Home() {
           <article>
             <ScanSearch />
             <h3>Get Analysis</h3>
-            <p>Receive AI suggestions and risk explanations.</p>
+            <p>Receive AI analysis and risk explanations.</p>
           </article>
         </div>
       </section>
@@ -148,7 +147,7 @@ export default function Home() {
         <h2>Unlock PredictPro AI.</h2>
         <p>One payment. No monthly subscription.</p>
         <div className="price">GH₵50</div>
-        <Link href="/sign-up" className="primary-button">
+        <Link href="/signup" className="primary-button">
           Create Account <ArrowRight size={17} />
         </Link>
       </section>
