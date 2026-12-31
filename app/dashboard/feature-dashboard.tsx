@@ -11,30 +11,34 @@ type Subscription = {
 const FEATURES = [
   {
     key: "virtual_analyst",
+    number: "01",
+    icon: "✦",
     name: "AI Virtual Analyst",
-    description:
-      "Upload a betting slip picture for detailed AI analysis of its visible selections.",
+    description: "Upload a football screenshot and receive ranked AI match predictions.",
     available: true,
   },
   {
     key: "betting_code_generator",
+    number: "02",
+    icon: "⌘",
     name: "Betting Code Generator",
-    description:
-      "Upload a picture of fixtures or selections to get an AI-suggested betting combination.",
+    description: "AI-suggested betting combinations based on your uploaded fixtures.",
     available: false,
   },
   {
     key: "bet_slip_checker",
+    number: "03",
+    icon: "✓",
     name: "Bet Slip Checker",
-    description:
-      "Upload a betting slip picture to inspect selections, odds and possible inconsistencies.",
+    description: "Inspect betting slip selections, odds and possible inconsistencies.",
     available: true,
   },
   {
     key: "risk_analyzer",
+    number: "04",
+    icon: "◈",
     name: "Risk Analyzer",
-    description:
-      "Upload a betting slip picture to identify potentially risky selections.",
+    description: "Identify potentially risky selections in an uploaded betting slip.",
     available: false,
   },
 ];
@@ -58,9 +62,7 @@ export default function FeatureDashboard({
         "/api/payments/berrapay/feature-checkout",
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ featureKey }),
         }
       );
@@ -84,90 +86,84 @@ export default function FeatureDashboard({
     }
   }
 
-  function getSubscription(featureKey: string) {
-    return subscriptions.find(
-      (item) => item.featureKey === featureKey
-    );
+  function getSubscription(key: string) {
+    return subscriptions.find((item) => item.featureKey === key);
   }
 
   return (
-    <section className="feature-dashboard">
-      <div className="feature-dashboard-heading">
-        <div>
-          <span className="dashboard-eyebrow">
-            PREMIUM AI TOOLS
-          </span>
-          <h2>Explore your AI features</h2>
-          <p>
-            {isAdmin
-              ? "Administrator account: complimentary access."
-              : "Each available feature has its own weekly subscription. Choose the tools you want to use."}
-          </p>
-        </div>
+    <section className="lux-features">
+      <div className="lux-section-heading">
+        <span className="lux-kicker">PREDICTPRO TOOL COLLECTION</span>
+        <h2>Explore AI features</h2>
+        <p>
+          Your football intelligence tools, all in one place.
+        </p>
       </div>
 
       {error && (
-        <p role="alert" className="feature-payment-error">
-          {error}
-        </p>
+        <p role="alert" className="lux-payment-message">{error}</p>
       )}
 
-      <div className="feature-grid">
+      <div className="lux-feature-grid">
         {FEATURES.map((feature) => {
           const subscription = getSubscription(feature.key);
           const active = Boolean(subscription);
           const busy = loading === feature.key;
 
-          return (
-            <article className="feature-card" key={feature.key}>
-              <div className="feature-card-top">
-                <span className="feature-card-status">
-                  {isAdmin
-                    ? "ADMIN ACCESS"
-                    : active
-                      ? "ACTIVE"
-                      : feature.available
-                        ? "AVAILABLE"
-                        : "COMING SOON"}
-                </span>
+          const status = isAdmin
+            ? "ADMIN ACCESS"
+            : active
+              ? "SUBSCRIBED"
+              : feature.available
+                ? "AVAILABLE"
+                : "COMING SOON";
 
-                {!isAdmin && (
-                  <span className="feature-card-price">
-                    GH₵200
-                    <small>/ 7 days</small>
-                  </span>
-                )}
+          return (
+            <article className="lux-feature-card" key={feature.key}>
+              <div className="lux-feature-top">
+                <span className="lux-feature-icon">{feature.icon}</span>
+                <span className={
+                  isAdmin || active
+                    ? "lux-feature-status green"
+                    : feature.available
+                      ? "lux-feature-status blue"
+                      : "lux-feature-status muted"
+                }>
+                  {status}
+                </span>
               </div>
+
+              <span className="lux-feature-number">
+                FEATURE {feature.number}
+              </span>
 
               <h3>{feature.name}</h3>
               <p>{feature.description}</p>
 
               {isAdmin ? (
-                <div className="feature-active">
-                  <strong>Complimentary access</strong>
-                  <small>No membership or weekly payment required.</small>
+                <div className="lux-feature-active">
+                  Unlimited administrator access
                 </div>
               ) : active && subscription ? (
-                <div className="feature-active">
+                <div className="lux-feature-active">
                   <strong>Subscription active</strong>
                   <small>
-                    Expires:{" "}
-                    {new Date(subscription.expiresAt).toLocaleString()}
+                    Expires: {new Date(subscription.expiresAt).toLocaleString()}
                   </small>
                 </div>
               ) : feature.available ? (
                 <button
                   type="button"
-                  className="feature-subscribe-button"
+                  className="lux-feature-button"
                   disabled={busy}
                   onClick={() => subscribe(feature.key)}
                 >
-                  {busy ? "Opening payment..." : "Subscribe for GH₵200"}
+                  {busy ? "Opening payment..." : "Unlock · GH₵200 / 7 days"}
                 </button>
               ) : (
                 <button
                   type="button"
-                  className="feature-subscribe-button"
+                  className="lux-feature-button disabled"
                   disabled
                 >
                   Coming soon
