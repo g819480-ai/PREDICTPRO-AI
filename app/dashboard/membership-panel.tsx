@@ -6,11 +6,14 @@ import { useRouter } from "next/navigation";
 
 type Props = {
   hasAccess: boolean;
+  isAdmin?: boolean;
 };
 
-export default function MembershipPanel({ hasAccess }: Props) {
+export default function MembershipPanel({
+  hasAccess,
+  isAdmin = false,
+}: Props) {
   const router = useRouter();
-
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -70,50 +73,47 @@ export default function MembershipPanel({ hasAccess }: Props) {
   }
 
   return (
-    <section
-      style={{
-        marginTop: 35,
-        padding: 25,
-        background: "#111b30",
-        borderRadius: 16,
-        border: "1px solid #263d5a",
-      }}
-    >
-      <h2>Your membership</h2>
+    <section className="membership-panel">
+      <div className="membership-panel-heading">
+        <span className="dashboard-eyebrow">
+          ACCOUNT MEMBERSHIP
+        </span>
+        <h2>Your membership</h2>
+      </div>
 
-      {hasAccess ? (
-        <>
-          <h3 style={{ color: "#65c9a6" }}>
-            Lifetime membership active
-          </h3>
-
+      {isAdmin ? (
+        <div className="admin-access-panel">
+          <strong>Administrator access</strong>
+          <p>
+            You have complimentary lifetime dashboard access
+            and unlimited access to all AI features.
+          </p>
+          <span>ADMIN · NO PAYMENT REQUIRED</span>
+        </div>
+      ) : hasAccess ? (
+        <div className="membership-active">
+          <strong>Lifetime membership active</strong>
           <p>
             Your GH₵50 payment has been confirmed.
-            You have lifetime access.
+            You have lifetime dashboard access.
           </p>
-        </>
+        </div>
       ) : (
         <>
-          <h3>GH₵50 — Lifetime access</h3>
+          <div className="membership-price">
+            <strong>GH₵50</strong>
+            <span>One-time payment · Lifetime dashboard access</span>
+          </div>
 
-          <p>
-            Pay once through Berrapay using Mobile Money
-            or card. Your access activates after Berrapay
-            confirms your payment.
+          <p className="membership-description">
+            Unlock the full dashboard and see all AI tools.
+            Each available feature has its own weekly subscription.
           </p>
 
           <button
+            className="membership-pay-button"
             onClick={startPayment}
             disabled={loading}
-            style={{
-              background: "#287df1",
-              color: "white",
-              border: 0,
-              borderRadius: 9,
-              padding: "13px 20px",
-              cursor: loading ? "wait" : "pointer",
-              fontWeight: 700,
-            }}
           >
             {loading
               ? "Redirecting to Berrapay..."
@@ -123,13 +123,7 @@ export default function MembershipPanel({ hasAccess }: Props) {
       )}
 
       {message && (
-        <p
-          role="status"
-          style={{
-            color: "#a9c8ef",
-            lineHeight: 1.6,
-          }}
-        >
+        <p role="status" className="membership-message">
           {message}
         </p>
       )}
