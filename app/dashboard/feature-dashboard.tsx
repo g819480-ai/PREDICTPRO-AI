@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -11,38 +10,30 @@ type Subscription = {
 const FEATURES = [
   {
     key: "virtual_analyst",
-    number: "01",
     name: "AI Virtual Analyst",
     description:
-      "Upload a picture of your betting slip. AI examines the visible fixtures, markets, selections and odds, then explains possible risks.",
-    icon: "🧠",
+      "Upload a betting slip picture for detailed AI analysis of its visible selections.",
     available: true,
   },
   {
     key: "betting_code_generator",
-    number: "02",
     name: "Betting Code Generator",
     description:
-      "Upload a screenshot of fixtures or selections. AI helps create a suggested betting combination from the information shown.",
-    icon: "🎯",
+      "Upload a picture of fixtures or selections to get an AI-suggested betting combination.",
     available: false,
   },
   {
     key: "bet_slip_checker",
-    number: "03",
     name: "Bet Slip Checker",
     description:
-      "Upload your betting slip picture to inspect its visible selections, markets, odds and possible inconsistencies.",
-    icon: "🔍",
-    available: false,
+      "Upload a betting slip picture to inspect selections, odds and possible inconsistencies.",
+    available: true,
   },
   {
     key: "risk_analyzer",
-    number: "04",
-    name: "Bet Risk Analyzer",
+    name: "Risk Analyzer",
     description:
-      "Upload a betting slip picture and get an explanation of potentially risky selections and factors to consider.",
-    icon: "📊",
+      "Upload a betting slip picture to identify potentially risky selections.",
     available: false,
   },
 ];
@@ -52,7 +43,7 @@ export default function FeatureDashboard({
 }: {
   subscriptions: Subscription[];
 }) {
-  const [loading, setLoading] = useState("");
+  const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState("");
 
   async function subscribe(featureKey: string) {
@@ -74,9 +65,7 @@ export default function FeatureDashboard({
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.error || "Unable to start payment."
-        );
+        throw new Error(data.error || "Unable to start payment.");
       }
 
       if (!data.url) {
@@ -88,16 +77,15 @@ export default function FeatureDashboard({
       setError(
         err instanceof Error
           ? err.message
-          : "Something went wrong. Please try again."
+          : "Something went wrong."
       );
-      setLoading("");
+      setLoading(null);
     }
   }
 
   function getSubscription(featureKey: string) {
     return subscriptions.find(
-      (subscription) =>
-        subscription.featureKey === featureKey
+      (item) => item.featureKey === featureKey
     );
   }
 
@@ -106,32 +94,27 @@ export default function FeatureDashboard({
       <div className="feature-dashboard-heading">
         <div>
           <span className="dashboard-eyebrow">
-            EXPLORE YOUR TOOLS
+            PREMIUM AI TOOLS
           </span>
-          <h2>Your AI Features</h2>
+          <h2>Explore your AI features</h2>
           <p>
-            Choose the tools you need. Each feature has its own
-            independent seven-day subscription.
+            Each feature has its own weekly subscription.
+            Choose the tools you want to use.
           </p>
-        </div>
-
-        <div className="feature-price-summary">
-          <strong>GH₵200</strong>
-          <span>per feature / 7 days</span>
         </div>
       </div>
 
       {error && (
-        <div className="feature-error" role="alert">
+        <p role="alert" className="feature-payment-error">
           {error}
-        </div>
+        </p>
       )}
 
       <div className="feature-grid">
         {FEATURES.map((feature) => {
           const subscription = getSubscription(feature.key);
-          const isActive = Boolean(subscription);
-          const isLoading = loading === feature.key;
+          const active = Boolean(subscription);
+          const busy = loading === feature.key;
 
           return (
             <article
@@ -139,82 +122,58 @@ export default function FeatureDashboard({
               key={feature.key}
             >
               <div className="feature-card-top">
-                <span className="feature-number">
-                  {feature.number}
-                </span>
-
-                <span
-                  className={
-                    isActive
-                      ? "feature-status active"
-                      : feature.available
-                        ? "feature-status available"
-                        : "feature-status coming-soon"
-                  }
-                >
-                  {isActive
+                <span className="feature-card-status">
+                  {active
                     ? "ACTIVE"
                     : feature.available
                       ? "AVAILABLE"
                       : "COMING SOON"}
                 </span>
-              </div>
 
-              <div className="feature-icon">
-                {feature.icon}
+                <span className="feature-card-price">
+                  GH₵200
+                  <small>/ 7 days</small>
+                </span>
               </div>
 
               <h3>{feature.name}</h3>
 
-              <p className="feature-description">
-                {feature.description}
-              </p>
+              <p>{feature.description}</p>
 
-              <div className="feature-card-bottom">
-                <div className="feature-price">
-                  <strong>GH₵200</strong>
-                  <span>/ 7 days</span>
+              {active && subscription ? (
+                <div className="feature-active">
+                  <strong>Subscription active</strong>
+                  <small>
+                    Expires:{" "}
+                    {new Date(
+                      subscription.expiresAt
+                    ).toLocaleString()}
+                  </small>
                 </div>
-
-                {isActive && subscription ? (
-                  <div className="feature-active-info">
-                    <span>Subscription active</span>
-                    <small>
-                      Expires:{" "}
-                      {new Date(
-                        subscription.expiresAt
-                      ).toLocaleString()}
-                    </small>
-                  </div>
-                ) : feature.available ? (
-                  <button
-                    className="feature-action"
-                    disabled={isLoading}
-                    onClick={() => subscribe(feature.key)}
-                  >
-                    {isLoading
-                      ? "Connecting to Berrapay..."
-                      : "Subscribe with Berrapay"}
-                  </button>
-                ) : (
-                  <button
-                    className="feature-action disabled"
-                    disabled
-                  >
-                    Coming soon
-                  </button>
-                )}
-              </div>
+              ) : feature.available ? (
+                <button
+                  type="button"
+                  className="feature-subscribe-button"
+                  disabled={busy}
+                  onClick={() => subscribe(feature.key)}
+                >
+                  {busy
+                    ? "Opening payment..."
+                    : "Subscribe for GH₵200"}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="feature-subscribe-button"
+                  disabled
+                >
+                  Coming soon
+                </button>
+              )}
             </article>
           );
         })}
       </div>
-
-      <p className="feature-disclaimer">
-        Each feature is billed separately. A subscription gives
-        access for seven days. AI analysis is informational and
-        cannot guarantee betting results.
-      </p>
     </section>
   );
 }
