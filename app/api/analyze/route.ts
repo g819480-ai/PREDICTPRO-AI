@@ -7,7 +7,11 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_SIZE = 6 * 1024 * 1024;
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const ALLOWED_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
 
 const PROMPT = `
 You are PREDICTPRO AI, a careful betting-slip screenshot reader.
@@ -63,7 +67,27 @@ export async function POST(request: Request) {
 
     if (membership.rows[0]?.has_lifetime_access !== true) {
       return NextResponse.json(
-        { error: "Activate your lifetime membership first." },
+        { error: "Activate your GH₵50 dashboard access first." },
+        { status: 403 }
+      );
+    }
+
+    const subscription = await pool.query(
+      `SELECT expires_at
+       FROM feature_subscriptions
+       WHERE user_id = $1
+         AND feature_key = 'virtual_analyst'
+         AND expires_at > NOW()
+       LIMIT 1`,
+      [user.id]
+    );
+
+    if (subscription.rows.length === 0) {
+      return NextResponse.json(
+        {
+          error:
+            "Your AI Virtual Analyst subscription is inactive. Subscribe for GH₵200 per 7 days."
+        },
         { status: 403 }
       );
     }
@@ -102,7 +126,6 @@ export async function POST(request: Request) {
     }
 
     const bytes = Buffer.from(await file.arrayBuffer());
-
     const model =
       process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
@@ -112,7 +135,7 @@ export async function POST(request: Request) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-goog-api-key": apiKey
+          "x-goog-api-key": apiKey,
         },
         body: JSON.stringify({
           contents: [
@@ -123,18 +146,18 @@ export async function POST(request: Request) {
                 {
                   inline_data: {
                     mime_type: file.type,
-                    data: bytes.toString("base64")
-                  }
-                }
-              ]
-            }
+                    data: bytes.toString("base64"),
+                  },
+                },
+              ],
+            },
           ],
           generationConfig: {
             temperature: 0.2,
-            maxOutputTokens: 2500
-          }
+            maxOutputTokens: 2500,
+          },
         }),
-        cache: "no-store"
+        cache: "no-store",
       }
     );
 
@@ -149,13 +172,19 @@ export async function POST(request: Request) {
 
       if (response.status === 429) {
         return NextResponse.json(
-          { error: "Free AI usage limit reached. Try again later." },
+          {
+            error:
+              "Free AI usage limit reached. Try again later.",
+          },
           { status: 429 }
         );
       }
 
       return NextResponse.json(
-        { error: "Gemini could not analyse this screenshot." },
+        {
+          error:
+            "Gemini could not analyse this screenshot.",
+        },
         { status: 502 }
       );
     }
@@ -169,7 +198,10 @@ export async function POST(request: Request) {
 
     if (!analysis) {
       return NextResponse.json(
-        { error: "No readable analysis returned. Try another screenshot." },
+        {
+          error:
+            "No readable analysis returned. Try another screenshot.",
+        },
         { status: 502 }
       );
     }
@@ -179,7 +211,10 @@ export async function POST(request: Request) {
     console.error("Screenshot analysis error:", error);
 
     return NextResponse.json(
-      { error: "Unable to analyse screenshot right now." },
+      {
+        error:
+          "Unable to analyse screenshot right now.",
+      },
       { status: 500 }
     );
   }
