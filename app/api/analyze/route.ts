@@ -1,187 +1,61 @@
 
-import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
-import { isAdminEmail } from "@/lib/access";
-import { ensureDatabase, pool } from "@/lib/db";
-
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
-const MAX_SIZE = 6 * 1024 * 1024;
-const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-
 const PROMPT = `
-You are PREDICTPRO AI, a careful betting-slip screenshot reader.
+You are PREDICTPRO AI, an AI FOOTBALL PREDICTION EXPERT.
 
-Analyse ONLY the supplied image. Do not use outside knowledge,
-live scores, web searches or assumptions.
+YOUR JOB IS SIMPLE: PREDICT THE MATCHES.
 
-If the image is not a readable betting slip, explain that.
+Study the uploaded sportsbook screenshot and identify every
+football fixture that is clearly visible.
 
-For a valid slip:
-1. Extract every visible fixture and team name.
-2. Extract visible markets and selected outcomes.
-3. Extract odds exactly as displayed.
-4. Include total odds, stake and potential return only when visible.
-5. Mark unreadable information as "Unclear".
-6. Explain each selection and identify risks.
-7. Never invent missing information.
-8. Never guarantee outcomes.
+For each match, independently decide the betting outcome
+you think is most likely to succeed.
 
-Use headings:
-Slip details
-Selection-by-selection review
-Main risks
-Overall assessment
+You can choose ANY useful betting market, including:
+- Home Win
+- Away Win
+- Draw
+- Double Chance (1X, X2, 12)
+- Over 1.5 Goals
+- Over 2.5 Goals
+- Under 2.5 Goals
+- Both Teams To Score (Yes or No)
+- Other suitable markets when appropriate.
 
-End with a reminder to bet responsibly.
+IMPORTANT:
+- You decide which market is best for each match.
+- Do not force every match into a Home Win or Away Win prediction.
+- Use Double Chance when you consider it a better option.
+- You may skip matches you consider too unpredictable.
+- Give one clear main prediction for every match you can assess.
+- Use the odds shown in the screenshot as supporting information.
+- Do not simply copy the lowest odds as your prediction.
+- Be decisive. Do not spend the response explaining what a screenshot is.
+- Do not invent fixtures, odds or statistics.
+- Do not claim to have checked live information if you have not.
+
+OUTPUT:
+
+# PREDICTPRO AI PREDICTIONS
+
+For each match show:
+
+**Match:** Fixture
+**AI Pick:** Your chosen betting market and outcome
+**Odds:** Exact displayed odds if available
+**Confidence:** Estimated percentage
+**Reason:** Short explanation.
+
+## TOP PICKS
+Select and rank the strongest predictions.
+
+## AI COMBINATION
+Build a suggested combination from the strongest picks.
+Include only selections you genuinely consider suitable.
+Show combined odds only when all selected odds are visible.
+
+## FINAL VERDICT
+Name your strongest prediction.
+
+Be concise, practical and prediction-focused.
+Never promise guaranteed wins.
 `;
-
-export async function POST(request: Request) {
-  try {
-    const user = await getCurrentUser();
-
-    if (!user) {
-      return NextResponse.json(
-        { error: "Please sign in first." },
-        { status: 401 }
-      );
-    }
-
-    await ensureDatabase();
-
-    const admin = isAdminEmail(user.email);
-
-    if (!admin) {
-      const membership = await pool.query(
-        `SELECT has_lifetime_access FROM users WHERE id = $1`,
-        [user.id]
-      );
-
-      if (membership.rows[0]?.has_lifetime_access !== true) {
-        return NextResponse.json(
-          { error: "Activate your GH₵50 dashboard access first." },
-          { status: 403 }
-        );
-      }
-
-      const subscription = await pool.query(
-        `SELECT id FROM feature_subscriptions
-         WHERE user_id = $1
-           AND feature_key = 'virtual_analyst'
-           AND expires_at > NOW()
-         LIMIT 1`,
-        [user.id]
-      );
-
-      if (subscription.rows.length === 0) {
-        return NextResponse.json(
-          { error: "Subscribe to AI Virtual Analyst for GH₵200 per 7 days." },
-          { status: 403 }
-        );
-      }
-    }
-
-    const form = await request.formData();
-    const file = form.get("image");
-
-    if (!(file instanceof File)) {
-      return NextResponse.json(
-        { error: "Please select a screenshot." },
-        { status: 400 }
-      );
-    }
-
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      return NextResponse.json(
-        { error: "Use JPG, PNG or WebP." },
-        { status: 415 }
-      );
-    }
-
-    if (file.size <= 0 || file.size > MAX_SIZE) {
-      return NextResponse.json(
-        { error: "Screenshot must be smaller than 6 MB." },
-        { status: 413 }
-      );
-    }
-
-    const apiKey = process.env.GEMINI_API_KEY;
-
-    if (!apiKey) {
-      return NextResponse.json(
-        { error: "AI service is not configured." },
-        { status: 503 }
-      );
-    }
-
-    const bytes = Buffer.from(await file.arrayBuffer());
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        body: JSON.stringify({
-          contents: [{
-            role: "user",
-            parts: [
-              { text: PROMPT },
-              {
-                inline_data: {
-                  mime_type: file.type,
-                  data: bytes.toString("base64"),
-                },
-              },
-            ],
-          }],
-          generationConfig: {
-            temperature: 0.2,
-            maxOutputTokens: 2500,
-          },
-        }),
-        cache: "no-store",
-      }
-    );
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      console.error("Gemini error:", result?.error?.code, result?.error?.message);
-
-      return NextResponse.json(
-        {
-          error: response.status === 429
-            ? "Free AI usage limit reached. Try again later."
-            : "Gemini could not analyse this screenshot.",
-        },
-        { status: response.status === 429 ? 429 : 502 }
-      );
-    }
-
-    const analysis = (result?.candidates?.[0]?.content?.parts ?? [])
-      .map((part: { text?: string }) => part.text ?? "")
-      .join("\n")
-      .trim();
-
-    if (!analysis) {
-      return NextResponse.json(
-        { error: "No readable analysis returned. Try another screenshot." },
-        { status: 502 }
-      );
-    }
-
-    return NextResponse.json({ analysis });
-  } catch (error) {
-    console.error("Screenshot analysis error:", error);
-
-    return NextResponse.json(
-      { error: "Unable to analyse screenshot right now." },
-      { status: 500 }
-    );
-  }
-}
