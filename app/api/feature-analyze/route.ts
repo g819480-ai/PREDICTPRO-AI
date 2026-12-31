@@ -1,67 +1,35 @@
 
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { isAdminEmail } from "@/lib/access";
 import { ensureDatabase, pool } from "@/lib/db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_SIZE = 6 * 1024 * 1024;
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const FEATURES = {
   virtual_analyst: {
     name: "AI Virtual Analyst",
-    prompt: `
-Analyse this betting slip screenshot carefully.
-Extract visible fixtures, markets, selected outcomes and odds.
-Explain each selection and its potential risks.
-Do not invent missing information.
-`,
+    prompt: "Extract visible fixtures, markets, outcomes and odds. Explain selections and potential risks. Do not invent missing information.",
   },
-
   betting_code_generator: {
     name: "Betting Combination Assistant",
-    prompt: `
-Read the visible fixtures and selections in this screenshot.
-Suggest a betting combination using only information visible
-in the image. Explain why each suggested selection was chosen.
-Never invent fixtures or odds. Do not claim to generate an
-official SportyBet booking code.
-`,
+    prompt: "Read visible fixtures and selections. Suggest a combination using only visible information. Never claim to generate an official SportyBet booking code.",
   },
-
   bet_slip_checker: {
     name: "Bet Slip Checker",
-    prompt: `
-Inspect this betting slip screenshot.
-Extract visible fixtures, markets, selected outcomes, odds,
-total odds, stake and potential returns where visible.
-Identify unclear details, possible inconsistencies and
-information that may need checking.
-Never invent missing values.
-`,
+    prompt: "Extract visible fixtures, markets, outcomes, odds, total odds, stake and returns where visible. Identify unclear details and inconsistencies.",
   },
-
   risk_analyzer: {
     name: "Bet Risk Analyzer",
-    prompt: `
-Analyse the potential risks in this betting slip screenshot.
-Identify selections that may introduce uncertainty,
-explain the reasons using only visible information,
-and highlight combinations with multiple selections.
-Do not invent statistics, probabilities or match information.
-Do not guarantee outcomes.
-`,
+    prompt: "Identify potential risks in the visible selections. Explain uncertainty using only the screenshot. Do not invent statistics or guarantee outcomes.",
   },
 };
 
 type FeatureKey = keyof typeof FEATURES;
-
-const ALLOWED_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-];
 
 export async function POST(request: Request) {
   try {
@@ -76,6 +44,7 @@ export async function POST(request: Request) {
 
     await ensureDatabase();
 
+    const admin = isAdminEmail(user.email);
     const form = await request.formData();
     const file = form.get("image");
     const featureKey = form.get("featureKey");
@@ -92,37 +61,34 @@ export async function POST(request: Request) {
 
     const feature = FEATURES[featureKey as FeatureKey];
 
-    const membership = await pool.query(
-      `SELECT has_lifetime_access
-       FROM users
-       WHERE id = $1`,
-      [user.id]
-    );
-
-    if (membership.rows[0]?.has_lifetime_access !== true) {
-      return NextResponse.json(
-        { error: "Activate your GH₵50 dashboard access first." },
-        { status: 403 }
+    if (!admin) {
+      const membership = await pool.query(
+        `SELECT has_lifetime_access FROM users WHERE id = $1`,
+        [user.id]
       );
-    }
 
-    const subscription = await pool.query(
-      `SELECT id
-       FROM feature_subscriptions
-       WHERE user_id = $1
-         AND feature_key = $2
-         AND expires_at > NOW()
-       LIMIT 1`,
-      [user.id, featureKey]
-    );
+      if (membership.rows[0]?.has_lifetime_access !== true) {
+        return NextResponse.json(
+          { error: "Activate your GH₵50 dashboard access first." },
+          { status: 403 }
+        );
+      }
 
-    if (subscription.rows.length === 0) {
-      return NextResponse.json(
-        {
-          error: `Your ${feature.name} subscription is inactive.`,
-        },
-        { status: 403 }
+      const subscription = await pool.query(
+        `SELECT id FROM feature_subscriptions
+         WHERE user_id = $1
+           AND feature_key = $2
+           AND expires_at > NOW()
+         LIMIT 1`,
+        [user.id, featureKey]
       );
+
+      if (subscription.rows.length === 0) {
+        return NextResponse.json(
+          { error: `Your ${feature.name} subscription is inactive.` },
+          { status: 403 }
+        );
+      }
     }
 
     if (!(file instanceof File)) {
@@ -156,9 +122,7 @@ export async function POST(request: Request) {
     }
 
     const bytes = Buffer.from(await file.arrayBuffer());
-
-    const model =
-      process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -169,14 +133,11 @@ export async function POST(request: Request) {
           "x-goog-api-key": apiKey,
         },
         body: JSON.stringify({
-          contents: [
-            {
-              role: "user",
-              parts: [
-                {
-                  text: `
-You are PREDICTPRO AI.
-
+          contents: [{
+            role: "user",
+            parts: [
+              {
+                text: `You are PREDICTPRO AI.
 Feature: ${feature.name}
 
 ${feature.prompt}
@@ -184,21 +145,17 @@ ${feature.prompt}
 Analyse ONLY the uploaded image.
 If it is not a readable betting screenshot, say so.
 Clearly distinguish visible information from uncertainty.
-Never guarantee a betting outcome.
-
-End with a reminder that AI analysis is not financial
-or betting certainty and users should bet responsibly.
-`,
+Never guarantee an outcome.
+Remind users to bet responsibly.`,
+              },
+              {
+                inline_data: {
+                  mime_type: file.type,
+                  data: bytes.toString("base64"),
                 },
-                {
-                  inline_data: {
-                    mime_type: file.type,
-                    data: bytes.toString("base64"),
-                  },
-                },
-              ],
-            },
-          ],
+              },
+            ],
+          }],
           generationConfig: {
             temperature: 0.2,
             maxOutputTokens: 2500,
@@ -211,26 +168,19 @@ or betting certainty and users should bet responsibly.
     const result = await response.json();
 
     if (!response.ok) {
-      console.error(
-        "Gemini feature error:",
-        result?.error?.code,
-        result?.error?.message
-      );
+      console.error("Gemini feature error:", result?.error?.code, result?.error?.message);
 
       return NextResponse.json(
         {
-          error:
-            response.status === 429
-              ? "AI usage limit reached. Try again later."
-              : "AI could not analyse this image.",
+          error: response.status === 429
+            ? "AI usage limit reached. Try again later."
+            : "AI could not analyse this image.",
         },
         { status: response.status === 429 ? 429 : 502 }
       );
     }
 
-    const analysis = (
-      result?.candidates?.[0]?.content?.parts ?? []
-    )
+    const analysis = (result?.candidates?.[0]?.content?.parts ?? [])
       .map((part: { text?: string }) => part.text ?? "")
       .join("\n")
       .trim();
