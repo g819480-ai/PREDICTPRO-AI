@@ -1,9 +1,9 @@
+
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 import styles from "./auth-form.module.css";
 
 type Props = {
@@ -12,7 +12,6 @@ type Props = {
 
 export default function AuthForm({ mode }: Props) {
   const router = useRouter();
-  const supabase = createClient();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,55 +25,35 @@ export default function AuthForm({ mode }: Props) {
     setLoading(true);
     setMessage("");
 
-    if (isSignup) {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
-        },
-      });
+    try {
+      const response = await fetch(
+        isSignup ? "/api/auth/register" : "/api/auth/login",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        }
+      );
 
-      if (error) {
-        setMessage(error.message);
-      } else if (data.session) {
-        router.push("/dashboard");
-        router.refresh();
-      } else {
-        setMessage("Account created. Check your email to confirm your account.");
+      const data = await response.json();
+
+      if (!response.ok) {
+        setMessage(data.error || "Authentication failed.");
+        return;
       }
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
 
-      if (error) {
-        setMessage(error.message);
-      } else {
-        router.push("/dashboard");
-        router.refresh();
-      }
-    }
-
-    setLoading(false);
-  }
-
-  async function handleGoogle() {
-    setLoading(true);
-    setMessage("");
-
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
-      },
-    });
-
-    if (error) {
-      setMessage(error.message);
+      router.replace("/dashboard");
+      router.refresh();
+    } catch {
+      setMessage("Connection error. Please try again.");
+    } finally {
       setLoading(false);
     }
+  }
+
+  function handleGoogle() {
+    setMessage("");
+    window.location.href = "/api/auth/google";
   }
 
   return (
@@ -114,7 +93,7 @@ export default function AuthForm({ mode }: Props) {
             autoComplete="email"
             placeholder="you@example.com"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(event) => setEmail(event.target.value)}
             required
           />
 
@@ -125,8 +104,9 @@ export default function AuthForm({ mode }: Props) {
             autoComplete={isSignup ? "new-password" : "current-password"}
             placeholder="At least 8 characters"
             minLength={8}
+            maxLength={128}
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(event) => setPassword(event.target.value)}
             required
           />
 
@@ -153,8 +133,8 @@ export default function AuthForm({ mode }: Props) {
         </p>
 
         <p className={styles.terms}>
-          By continuing, you agree to use PredictPro AI responsibly. Predictions
-          are estimates, not guaranteed betting outcomes.
+          By continuing, you agree to use PredictPro AI responsibly.
+          Predictions are estimates, not guaranteed betting outcomes.
         </p>
       </div>
     </main>
