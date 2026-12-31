@@ -1,4 +1,3 @@
-
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { ensureDatabase, pool } from "@/lib/db";
@@ -6,6 +5,7 @@ import SignOutButton from "./sign-out-button";
 import MembershipPanel from "./membership-panel";
 import FeatureDashboard from "./feature-dashboard";
 import ScreenshotAnalyzer from "./screenshot-analyzer";
+import FeatureTool from "./feature-tool";
 
 export const dynamic = "force-dynamic";
 
@@ -40,26 +40,38 @@ export default async function DashboardPage() {
     (item) => item.featureKey === "virtual_analyst"
   );
 
+  const hasSlipCheckerSubscription = subscriptions.some(
+    (item) => item.featureKey === "bet_slip_checker"
+  );
+
   return (
     <main className="dashboard-page">
       <div className="dashboard-container">
         <header className="dashboard-header">
           <div>
-            <h1>PREDICTPRO <span>AI</span></h1>
+            <h1>
+              PREDICTPRO <span>AI</span>
+            </h1>
             <p>Your personal AI betting analysis workspace.</p>
           </div>
+
           <SignOutButton />
         </header>
 
         <section className="dashboard-welcome">
           <div>
-            <span className="dashboard-eyebrow">YOUR AI WORKSPACE</span>
+            <span className="dashboard-eyebrow">
+              YOUR AI WORKSPACE
+            </span>
+
             <h2>Welcome to PREDICTPRO AI</h2>
+
             <p>
               Upload betting slip screenshots and use AI-powered
               tools to examine selections, understand risks and
               make more informed decisions.
             </p>
+
             <small>Signed in as {user.email}</small>
           </div>
         </section>
@@ -74,10 +86,18 @@ export default async function DashboardPage() {
               hasAccess={hasAccess}
               hasSubscription={hasAnalystSubscription}
             />
+
+            <FeatureTool
+              featureKey="bet_slip_checker"
+              title="Bet Slip Checker"
+              description="Upload a picture of your betting slip. AI will inspect the visible fixtures, markets, selections, odds and possible inconsistencies."
+              hasSubscription={hasSlipCheckerSubscription}
+            />
           </>
         ) : (
           <section className="dashboard-locked">
             <h2>Your AI tools are waiting</h2>
+
             <p>
               Activate your GH₵50 lifetime dashboard access to
               see all available features and subscription options.
