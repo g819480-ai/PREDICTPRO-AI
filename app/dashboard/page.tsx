@@ -5,6 +5,7 @@ import { ensureDatabase, pool } from "@/lib/db";
 import SignOutButton from "./sign-out-button";
 import MembershipPanel from "./membership-panel";
 import FeatureDashboard from "./feature-dashboard";
+import ScreenshotAnalyzer from "./screenshot-analyzer";
 
 export const dynamic = "force-dynamic";
 
@@ -16,9 +17,7 @@ export default async function DashboardPage() {
   await ensureDatabase();
 
   const userResult = await pool.query(
-    `SELECT has_lifetime_access
-     FROM users
-     WHERE id = $1`,
+    `SELECT has_lifetime_access FROM users WHERE id = $1`,
     [user.id]
   );
 
@@ -28,16 +27,17 @@ export default async function DashboardPage() {
   const subscriptionsResult = await pool.query(
     `SELECT feature_key, expires_at
      FROM feature_subscriptions
-     WHERE user_id = $1
-       AND expires_at > NOW()`,
+     WHERE user_id = $1 AND expires_at > NOW()`,
     [user.id]
   );
 
-  const subscriptions = subscriptionsResult.rows.map(
-    (row) => ({
-      featureKey: row.feature_key as string,
-      expiresAt: new Date(row.expires_at).toISOString(),
-    })
+  const subscriptions = subscriptionsResult.rows.map((row) => ({
+    featureKey: row.feature_key as string,
+    expiresAt: new Date(row.expires_at).toISOString(),
+  }));
+
+  const hasAnalystSubscription = subscriptions.some(
+    (item) => item.featureKey === "virtual_analyst"
   );
 
   return (
@@ -45,29 +45,21 @@ export default async function DashboardPage() {
       <div className="dashboard-container">
         <header className="dashboard-header">
           <div>
-            <h1>
-              PREDICTPRO <span>AI</span>
-            </h1>
+            <h1>PREDICTPRO <span>AI</span></h1>
             <p>Your personal AI betting analysis workspace.</p>
           </div>
-
           <SignOutButton />
         </header>
 
         <section className="dashboard-welcome">
           <div>
-            <span className="dashboard-eyebrow">
-              YOUR AI WORKSPACE
-            </span>
-
+            <span className="dashboard-eyebrow">YOUR AI WORKSPACE</span>
             <h2>Welcome to PREDICTPRO AI</h2>
-
             <p>
               Upload betting slip screenshots and use AI-powered
-              tools to analyse selections, understand risks and
+              tools to examine selections, understand risks and
               make more informed decisions.
             </p>
-
             <small>Signed in as {user.email}</small>
           </div>
         </section>
@@ -75,21 +67,27 @@ export default async function DashboardPage() {
         <MembershipPanel hasAccess={hasAccess} />
 
         {hasAccess ? (
-          <FeatureDashboard subscriptions={subscriptions} />
+          <>
+            <FeatureDashboard subscriptions={subscriptions} />
+
+            <ScreenshotAnalyzer
+              hasAccess={hasAccess}
+              hasSubscription={hasAnalystSubscription}
+            />
+          </>
         ) : (
           <section className="dashboard-locked">
             <h2>Your AI tools are waiting</h2>
             <p>
               Activate your GH₵50 lifetime dashboard access to
-              see all available features, their descriptions and
-              subscription options.
+              see all available features and subscription options.
             </p>
           </section>
         )}
 
         <footer className="dashboard-footer">
-          PREDICTPRO AI · AI analysis is not a guarantee of betting
-          outcomes. Always bet responsibly.
+          PREDICTPRO AI · AI analysis is not a guarantee of
+          betting outcomes. Always bet responsibly.
         </footer>
       </div>
     </main>
