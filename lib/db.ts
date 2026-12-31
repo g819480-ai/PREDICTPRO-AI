@@ -62,6 +62,8 @@ export async function ensureDatabase() {
           checkout_url TEXT,
           amount NUMERIC(10,2) NOT NULL DEFAULT 50.00,
           currency TEXT NOT NULL DEFAULT 'GHS',
+          purpose TEXT NOT NULL DEFAULT 'dashboard',
+          feature_key TEXT,
           status TEXT NOT NULL DEFAULT 'pending'
             CHECK (
               status IN (
@@ -76,8 +78,28 @@ export async function ensureDatabase() {
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
 
+        ALTER TABLE payment_orders
+          ADD COLUMN IF NOT EXISTS purpose TEXT NOT NULL DEFAULT 'dashboard';
+
+        ALTER TABLE payment_orders
+          ADD COLUMN IF NOT EXISTS feature_key TEXT;
+
         CREATE INDEX IF NOT EXISTS payment_orders_user_id_idx
           ON payment_orders(user_id, created_at DESC);
+
+        CREATE TABLE IF NOT EXISTS feature_subscriptions (
+          id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+          user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          feature_key TEXT NOT NULL,
+          starts_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          expires_at TIMESTAMPTZ NOT NULL,
+          payment_order_id UUID REFERENCES payment_orders(id),
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          UNIQUE(user_id, feature_key)
+        );
+
+        CREATE INDEX IF NOT EXISTS feature_subscriptions_active_idx
+          ON feature_subscriptions(user_id, expires_at DESC);
 
         CREATE TABLE IF NOT EXISTS berrapay_events (
           event_id TEXT PRIMARY KEY,
