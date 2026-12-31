@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -40,8 +41,10 @@ const FEATURES = [
 
 export default function FeatureDashboard({
   subscriptions,
+  isAdmin = false,
 }: {
   subscriptions: Subscription[];
+  isAdmin?: boolean;
 }) {
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -75,9 +78,7 @@ export default function FeatureDashboard({
       window.location.href = data.url;
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong."
+        err instanceof Error ? err.message : "Something went wrong."
       );
       setLoading(null);
     }
@@ -98,8 +99,9 @@ export default function FeatureDashboard({
           </span>
           <h2>Explore your AI features</h2>
           <p>
-            Each feature has its own weekly subscription.
-            Choose the tools you want to use.
+            {isAdmin
+              ? "Administrator account: complimentary access."
+              : "Each available feature has its own weekly subscription. Choose the tools you want to use."}
           </p>
         </div>
       </div>
@@ -117,37 +119,40 @@ export default function FeatureDashboard({
           const busy = loading === feature.key;
 
           return (
-            <article
-              className="feature-card"
-              key={feature.key}
-            >
+            <article className="feature-card" key={feature.key}>
               <div className="feature-card-top">
                 <span className="feature-card-status">
-                  {active
-                    ? "ACTIVE"
-                    : feature.available
-                      ? "AVAILABLE"
-                      : "COMING SOON"}
+                  {isAdmin
+                    ? "ADMIN ACCESS"
+                    : active
+                      ? "ACTIVE"
+                      : feature.available
+                        ? "AVAILABLE"
+                        : "COMING SOON"}
                 </span>
 
-                <span className="feature-card-price">
-                  GH₵200
-                  <small>/ 7 days</small>
-                </span>
+                {!isAdmin && (
+                  <span className="feature-card-price">
+                    GH₵200
+                    <small>/ 7 days</small>
+                  </span>
+                )}
               </div>
 
               <h3>{feature.name}</h3>
-
               <p>{feature.description}</p>
 
-              {active && subscription ? (
+              {isAdmin ? (
+                <div className="feature-active">
+                  <strong>Complimentary access</strong>
+                  <small>No membership or weekly payment required.</small>
+                </div>
+              ) : active && subscription ? (
                 <div className="feature-active">
                   <strong>Subscription active</strong>
                   <small>
                     Expires:{" "}
-                    {new Date(
-                      subscription.expiresAt
-                    ).toLocaleString()}
+                    {new Date(subscription.expiresAt).toLocaleString()}
                   </small>
                 </div>
               ) : feature.available ? (
@@ -157,9 +162,7 @@ export default function FeatureDashboard({
                   disabled={busy}
                   onClick={() => subscribe(feature.key)}
                 >
-                  {busy
-                    ? "Opening payment..."
-                    : "Subscribe for GH₵200"}
+                  {busy ? "Opening payment..." : "Subscribe for GH₵200"}
                 </button>
               ) : (
                 <button
