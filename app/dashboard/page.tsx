@@ -42,51 +42,72 @@ export default async function DashboardPage() {
 
   const hasAnalystSubscription =
     isAdmin ||
-    subscriptions.some(
-      (item) => item.featureKey === "virtual_analyst"
-    );
+    subscriptions.some((item) => item.featureKey === "virtual_analyst");
 
   const hasSlipCheckerSubscription =
     isAdmin ||
-    subscriptions.some(
-      (item) => item.featureKey === "bet_slip_checker"
-    );
+    subscriptions.some((item) => item.featureKey === "bet_slip_checker");
 
   return (
-    <main className="dashboard-page">
-      <div className="dashboard-container">
-        <header className="dashboard-header">
-          <div>
-            <h1>
-              PREDICTPRO <span>AI</span>
-            </h1>
-            <p>
-              {isAdmin
-                ? "Administrator workspace"
-                : "Your personal AI betting analysis workspace."}
-            </p>
-          </div>
+    <main className="lux-dashboard">
+      <div className="lux-container">
 
-          <SignOutButton />
+        <header className="lux-header">
+          <a href="/dashboard" className="lux-brand">
+            <span className="lux-brand-icon">P</span>
+            <span>
+              PREDICTPRO
+              <strong>AI</strong>
+            </span>
+          </a>
+
+          <div className="lux-header-right">
+            <div className="lux-account">
+              <span className="lux-account-dot" />
+              {isAdmin ? "ADMIN" : "MEMBER"}
+            </div>
+            <SignOutButton />
+          </div>
         </header>
 
-        <section className="dashboard-welcome">
-          <div>
-            <span className="dashboard-eyebrow">
-              {isAdmin ? "ADMIN WORKSPACE" : "YOUR AI WORKSPACE"}
-            </span>
-
-            <h2>
-              Welcome {isAdmin ? "Admin" : "to PREDICTPRO AI"}
-            </h2>
-
+        <section className="lux-hero">
+          <div className="lux-hero-content">
+            <span className="lux-kicker">YOUR PERSONAL SPORTS INTELLIGENCE</span>
+            <h1>
+              Welcome to
+              <span> PREDICTPRO AI</span>
+            </h1>
             <p>
-              Upload betting slip screenshots and use AI-powered
-              tools to examine selections, understand risks and
-              make more informed decisions.
+              Your football analysis workspace. Explore AI-powered
+              predictions, inspect betting slips and access your tools
+              in one place.
             </p>
 
-            <small>Signed in as {user.email}</small>
+            <div className="lux-hero-meta">
+              <span><i /> AI PLATFORM ONLINE</span>
+              <span>SECURE ACCOUNT</span>
+            </div>
+          </div>
+
+          <div className="lux-hero-art">
+            <div className="lux-orbit lux-orbit-one" />
+            <div className="lux-orbit lux-orbit-two" />
+            <div className="lux-hero-ball">⚽</div>
+            <div className="lux-hero-tag">
+              <span>AI</span>
+              FOOTBALL INTELLIGENCE
+            </div>
+          </div>
+        </section>
+
+        <section className="lux-account-strip">
+          <div>
+            <span className="lux-muted-label">SIGNED IN AS</span>
+            <strong className="lux-email">{user.email}</strong>
+          </div>
+          <div className="lux-account-status">
+            <span className={hasAccess ? "lux-status-dot active" : "lux-status-dot"} />
+            {hasAccess ? "Dashboard access active" : "Membership required"}
           </div>
         </section>
 
@@ -102,32 +123,49 @@ export default async function DashboardPage() {
               isAdmin={isAdmin}
             />
 
-            <ScreenshotAnalyzer
-              hasAccess={hasAccess}
-              hasSubscription={hasAnalystSubscription}
-            />
+            <div className="lux-tool-section">
+              <div className="lux-section-heading">
+                <span className="lux-kicker">YOUR ANALYSIS STUDIO</span>
+                <h2>AI tools workspace</h2>
+                <p>Choose a tool and upload a screenshot to get started.</p>
+              </div>
 
-            <FeatureTool
-              featureKey="bet_slip_checker"
-              title="Bet Slip Checker"
-              description="Upload a picture of your betting slip. AI will inspect the visible fixtures, markets, selections, odds and possible inconsistencies."
-              hasSubscription={hasSlipCheckerSubscription}
-            />
+              <ScreenshotAnalyzer
+                hasAccess={hasAccess}
+                hasSubscription={hasAnalystSubscription}
+              />
+
+              <FeatureTool
+                featureKey="bet_slip_checker"
+                title="Bet Slip Checker"
+                description="Upload a picture of your betting slip. AI will inspect the visible fixtures, markets, selections, odds and possible inconsistencies."
+                hasSubscription={hasSlipCheckerSubscription}
+              />
+            </div>
           </>
         ) : (
-          <section className="dashboard-locked">
+          <section className="lux-locked">
+            <div className="lux-lock-icon">✦</div>
             <h2>Your AI tools are waiting</h2>
             <p>
-              Activate your GH₵50 lifetime dashboard access to
-              see all available features and subscription options.
+              Activate your lifetime dashboard membership to
+              unlock the full feature catalogue.
             </p>
           </section>
         )}
 
-        <footer className="dashboard-footer">
-          PREDICTPRO AI · AI analysis is not a guarantee of
-          betting outcomes. Always bet responsibly.
+        <footer className="lux-footer">
+          <div className="lux-brand lux-footer-brand">
+            <span className="lux-brand-icon">P</span>
+            <span>PREDICTPRO<strong> AI</strong></span>
+          </div>
+          <p>
+            AI-powered football insights. Predictions are estimates,
+            not guaranteed betting outcomes.
+          </p>
+          <span>© 2026 PREDICTPRO AI</span>
         </footer>
+
       </div>
     </main>
   );
