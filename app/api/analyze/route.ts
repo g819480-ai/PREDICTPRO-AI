@@ -1,17 +1,14 @@
 
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { isAdminEmail } from "@/lib/access";
 import { ensureDatabase, pool } from "@/lib/db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_SIZE = 6 * 1024 * 1024;
-const ALLOWED_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-];
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const PROMPT = `
 You are PREDICTPRO AI, a careful betting-slip screenshot reader.
@@ -19,30 +16,25 @@ You are PREDICTPRO AI, a careful betting-slip screenshot reader.
 Analyse ONLY the supplied image. Do not use outside knowledge,
 live scores, web searches or assumptions.
 
-If the image is not a readable betting slip, explain that
-and ask for a clearer SportyBet screenshot.
+If the image is not a readable betting slip, explain that.
 
 For a valid slip:
 1. Extract every visible fixture and team name.
-2. Extract each visible betting market and selected outcome.
+2. Extract visible markets and selected outcomes.
 3. Extract odds exactly as displayed.
-4. Include total odds, stake and potential return only
-   when clearly visible.
+4. Include total odds, stake and potential return only when visible.
 5. Mark unreadable information as "Unclear".
 6. Explain each selection and identify risks.
-7. Never invent odds, fixtures, probabilities, injuries
-   or match statistics.
-8. Never describe a selection as guaranteed or certain.
+7. Never invent missing information.
+8. Never guarantee outcomes.
 
-Use these headings:
+Use headings:
 Slip details
 Selection-by-selection review
 Main risks
 Overall assessment
 
-End with:
-This is an AI reading of the screenshot, not a guarantee
-of an outcome. Bet responsibly.
+End with a reminder to bet responsibly.
 `;
 
 export async function POST(request: Request) {
@@ -58,47 +50,36 @@ export async function POST(request: Request) {
 
     await ensureDatabase();
 
-    const membership = await pool.query(
-      `SELECT has_lifetime_access
-       FROM users
-       WHERE id = $1`,
-      [user.id]
-    );
+    const admin = isAdminEmail(user.email);
 
-    if (membership.rows[0]?.has_lifetime_access !== true) {
-      return NextResponse.json(
-        { error: "Activate your GH₵50 dashboard access first." },
-        { status: 403 }
+    if (!admin) {
+      const membership = await pool.query(
+        `SELECT has_lifetime_access FROM users WHERE id = $1`,
+        [user.id]
       );
-    }
 
-    const subscription = await pool.query(
-      `SELECT expires_at
-       FROM feature_subscriptions
-       WHERE user_id = $1
-         AND feature_key = 'virtual_analyst'
-         AND expires_at > NOW()
-       LIMIT 1`,
-      [user.id]
-    );
+      if (membership.rows[0]?.has_lifetime_access !== true) {
+        return NextResponse.json(
+          { error: "Activate your GH₵50 dashboard access first." },
+          { status: 403 }
+        );
+      }
 
-    if (subscription.rows.length === 0) {
-      return NextResponse.json(
-        {
-          error:
-            "Your AI Virtual Analyst subscription is inactive. Subscribe for GH₵200 per 7 days."
-        },
-        { status: 403 }
+      const subscription = await pool.query(
+        `SELECT id FROM feature_subscriptions
+         WHERE user_id = $1
+           AND feature_key = 'virtual_analyst'
+           AND expires_at > NOW()
+         LIMIT 1`,
+        [user.id]
       );
-    }
 
-    const apiKey = process.env.GEMINI_API_KEY;
-
-    if (!apiKey) {
-      return NextResponse.json(
-        { error: "AI service is not configured." },
-        { status: 503 }
-      );
+      if (subscription.rows.length === 0) {
+        return NextResponse.json(
+          { error: "Subscribe to AI Virtual Analyst for GH₵200 per 7 days." },
+          { status: 403 }
+        );
+      }
     }
 
     const form = await request.formData();
@@ -125,9 +106,17 @@ export async function POST(request: Request) {
       );
     }
 
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "AI service is not configured." },
+        { status: 503 }
+      );
+    }
+
     const bytes = Buffer.from(await file.arrayBuffer());
-    const model =
-      process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -138,20 +127,18 @@ export async function POST(request: Request) {
           "x-goog-api-key": apiKey,
         },
         body: JSON.stringify({
-          contents: [
-            {
-              role: "user",
-              parts: [
-                { text: PROMPT },
-                {
-                  inline_data: {
-                    mime_type: file.type,
-                    data: bytes.toString("base64"),
-                  },
+          contents: [{
+            role: "user",
+            parts: [
+              { text: PROMPT },
+              {
+                inline_data: {
+                  mime_type: file.type,
+                  data: bytes.toString("base64"),
                 },
-              ],
-            },
-          ],
+              },
+            ],
+          }],
           generationConfig: {
             temperature: 0.2,
             maxOutputTokens: 2500,
@@ -164,44 +151,26 @@ export async function POST(request: Request) {
     const result = await response.json();
 
     if (!response.ok) {
-      console.error(
-        "Gemini error:",
-        result?.error?.code,
-        result?.error?.message
-      );
-
-      if (response.status === 429) {
-        return NextResponse.json(
-          {
-            error:
-              "Free AI usage limit reached. Try again later.",
-          },
-          { status: 429 }
-        );
-      }
+      console.error("Gemini error:", result?.error?.code, result?.error?.message);
 
       return NextResponse.json(
         {
-          error:
-            "Gemini could not analyse this screenshot.",
+          error: response.status === 429
+            ? "Free AI usage limit reached. Try again later."
+            : "Gemini could not analyse this screenshot.",
         },
-        { status: 502 }
+        { status: response.status === 429 ? 429 : 502 }
       );
     }
 
-    const analysis = (
-      result?.candidates?.[0]?.content?.parts ?? []
-    )
+    const analysis = (result?.candidates?.[0]?.content?.parts ?? [])
       .map((part: { text?: string }) => part.text ?? "")
       .join("\n")
       .trim();
 
     if (!analysis) {
       return NextResponse.json(
-        {
-          error:
-            "No readable analysis returned. Try another screenshot.",
-        },
+        { error: "No readable analysis returned. Try another screenshot." },
         { status: 502 }
       );
     }
@@ -211,10 +180,7 @@ export async function POST(request: Request) {
     console.error("Screenshot analysis error:", error);
 
     return NextResponse.json(
-      {
-        error:
-          "Unable to analyse screenshot right now.",
-      },
+      { error: "Unable to analyse screenshot right now." },
       { status: 500 }
     );
   }
