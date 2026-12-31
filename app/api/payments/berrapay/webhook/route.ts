@@ -9,6 +9,13 @@ import { ensureDatabase, pool } from "@/lib/db";
 
 export const runtime = "nodejs";
 
+const ALLOWED_FEATURES = [
+  "virtual_analyst",
+  "betting_code_generator",
+  "bet_slip_checker",
+  "risk_analyzer",
+];
+
 function verifySignature(
   rawBody: string,
   signature: string | null,
@@ -146,6 +153,24 @@ export async function POST(request: Request) {
       );
     }
 
+    const isDashboardPayment =
+      order.purpose === "dashboard" &&
+      Number(order.amount) === 50;
+
+    const isFeaturePayment =
+      order.purpose === "feature" &&
+      Number(order.amount) === 200 &&
+      ALLOWED_FEATURES.includes(order.feature_key);
+
+    if (!isDashboardPayment && !isFeaturePayment) {
+      await client.query("ROLLBACK");
+
+      return NextResponse.json(
+        { error: "Unsupported payment order." },
+        { status: 400 }
+      );
+    }
+
     const inserted = await client.query(
       `INSERT INTO berrapay_events (event_id, event_type)
        VALUES ($1, $2)
@@ -164,21 +189,16 @@ export async function POST(request: Request) {
     }
 
     if (order.status !== "paid") {
-      if (
-        order.purpose === "dashboard" &&
-        Number(order.amount) === 50
-      ) {
+      if (isDashboardPayment) {
         await client.query(
           `UPDATE users
            SET has_lifetime_access = TRUE
            WHERE id = $1`,
           [order.user_id]
         );
-      } else if (
-        order.purpose === "feature" &&
-        Number(order.amount) === 200 &&
-        typeof order.feature_key === "string"
-      ) {
+      }
+
+      if (isFeaturePayment) {
         await client.query(
           `INSERT INTO feature_subscriptions
            (user_id, feature_key, starts_at, expires_at, payment_order_id)
@@ -202,13 +222,6 @@ export async function POST(request: Request) {
              ) + INTERVAL '7 days',
              payment_order_id = EXCLUDED.payment_order_id`,
           [order.user_id, order.feature_key, order.id]
-        );
-      } else {
-        await client.query("ROLLBACK");
-
-        return NextResponse.json(
-          { error: "Unsupported payment order." },
-          { status: 400 }
         );
       }
 
