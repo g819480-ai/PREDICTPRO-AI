@@ -1,4 +1,3 @@
-
 {
   "name": "predictpro-ai",
   "version": "1.0.0",
@@ -9,6 +8,8 @@
     "start": "next start"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.6.1",
+    "@supabase/supabase-js": "^2.57.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
