@@ -1,22 +1,27 @@
+
 {
   "name": "predictpro-ai",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start"
   },
   "dependencies": {
-    "@supabase/ssr": "^0.6.1",
-    "@supabase/supabase-js": "^2.57.0",
+    "bcryptjs": "^3.0.2",
+    "lucide-react": "^0.468.0",
     "next": "^16.5.3",
+    "pg": "^8.16.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "lucide-react": "^0.468.0"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/node": "^22.15.30",
+    "@types/pg": "^8.15.5",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.7",
     "typescript": "^5.8.3"
