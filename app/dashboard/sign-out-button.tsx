@@ -30,18 +30,11 @@ export default function SignOutButton() {
 
   return (
     <button
+      className="lux-signout"
       onClick={signOut}
       disabled={loading}
-      style={{
-        background: "#246bfe",
-        color: "white",
-        border: 0,
-        borderRadius: 9,
-        padding: "12px 22px",
-        cursor: "pointer",
-      }}
     >
-      {loading ? "Signing out..." : "Sign out"}
+      {loading ? "Signing out..." : "Sign out ↗"}
     </button>
   );
 }
