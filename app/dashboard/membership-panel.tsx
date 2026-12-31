@@ -23,9 +23,7 @@ export default function MembershipPanel({
       window.location.search.includes("payment=returned") &&
       !hasAccess
     ) {
-      setMessage(
-        "We are waiting for Berrapay to confirm your payment."
-      );
+      setMessage("Waiting for Berrapay to confirm your payment.");
 
       const interval = window.setInterval(() => {
         router.refresh();
@@ -55,9 +53,7 @@ export default function MembershipPanel({
       const data = await response.json();
 
       if (!response.ok || typeof data.url !== "string") {
-        throw new Error(
-          data.error || "Unable to start payment."
-        );
+        throw new Error(data.error || "Unable to start payment.");
       }
 
       window.location.assign(data.url);
@@ -67,63 +63,66 @@ export default function MembershipPanel({
           ? error.message
           : "Payment could not be started."
       );
-
       setLoading(false);
     }
   }
 
   return (
-    <section className="membership-panel">
-      <div className="membership-panel-heading">
-        <span className="dashboard-eyebrow">
-          ACCOUNT MEMBERSHIP
-        </span>
-        <h2>Your membership</h2>
+    <section className="lux-membership">
+      <div className="lux-membership-left">
+        <span className="lux-kicker">MEMBERSHIP & ACCESS</span>
+        <h2>Your account membership</h2>
+        <p>
+          One-time dashboard access. Individual AI tools
+          have separate weekly subscriptions.
+        </p>
+
+        {isAdmin ? (
+          <div className="lux-membership-status">
+            <span className="lux-status-dot active" />
+            Administrator · Unlimited complimentary access
+          </div>
+        ) : hasAccess ? (
+          <div className="lux-membership-status">
+            <span className="lux-status-dot active" />
+            Lifetime dashboard membership active
+          </div>
+        ) : (
+          <div className="lux-membership-status">
+            <span className="lux-status-dot" />
+            Dashboard membership not activated
+          </div>
+        )}
       </div>
 
-      {isAdmin ? (
-        <div className="admin-access-panel">
-          <strong>Administrator access</strong>
-          <p>
-            You have complimentary lifetime dashboard access
-            and unlimited access to all AI features.
-          </p>
-          <span>ADMIN · NO PAYMENT REQUIRED</span>
-        </div>
-      ) : hasAccess ? (
-        <div className="membership-active">
-          <strong>Lifetime membership active</strong>
-          <p>
-            Your GH₵50 payment has been confirmed.
-            You have lifetime dashboard access.
-          </p>
-        </div>
-      ) : (
-        <>
-          <div className="membership-price">
-            <strong>GH₵50</strong>
-            <span>One-time payment · Lifetime dashboard access</span>
-          </div>
-
-          <p className="membership-description">
-            Unlock the full dashboard and see all AI tools.
-            Each available feature has its own weekly subscription.
-          </p>
-
-          <button
-            className="membership-pay-button"
-            onClick={startPayment}
-            disabled={loading}
-          >
-            {loading
-              ? "Redirecting to Berrapay..."
-              : "Pay GH₵50 with Berrapay"}
-          </button>
-        </>
-      )}
+      <div className="lux-membership-right">
+        {isAdmin ? (
+          <>
+            <strong className="lux-price">FREE</strong>
+            <span>Administrator privileges</span>
+          </>
+        ) : hasAccess ? (
+          <>
+            <strong className="lux-price lux-price-active">ACTIVE</strong>
+            <span>Lifetime dashboard access</span>
+          </>
+        ) : (
+          <>
+            <strong className="lux-price">GH₵50</strong>
+            <span>One-time payment · Lifetime access</span>
+            <button
+              className="lux-pay-button"
+              onClick={startPayment}
+              disabled={loading}
+            >
+              {loading ? "Connecting to Berrapay..." : "Unlock dashboard →"}
+            </button>
+          </>
+        )}
+      </div>
 
       {message && (
-        <p role="status" className="membership-message">
+        <p role="status" className="lux-payment-message">
           {message}
         </p>
       )}
