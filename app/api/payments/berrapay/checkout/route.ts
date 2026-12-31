@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth";
 import { ensureDatabase, pool } from "@/lib/db";
-
+import { isAdminEmail } from "@/lib/access";
 export const runtime = "nodejs";
 
 const APP_URL = "https://predictpro-ai.onrender.com";
