@@ -23,10 +23,8 @@ function verifySignature(
 
     if (index === -1) continue;
 
-    const key = part.slice(0, index).trim();
-    const value = part.slice(index + 1).trim();
-
-    parts[key] = value;
+    parts[part.slice(0, index).trim()] =
+      part.slice(index + 1).trim();
   }
 
   const timestamp = parts.t;
@@ -41,9 +39,7 @@ function verifySignature(
     return false;
   }
 
-  if (
-    Math.abs(Date.now() / 1000 - Number(timestamp)) > 300
-  ) {
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) {
     return false;
   }
 
@@ -63,24 +59,21 @@ export async function POST(request: Request) {
   const secret = process.env.BERRAPAY_WEBHOOK_SECRET;
 
   if (!secret) {
-    console.error("BERRAPAY_WEBHOOK_SECRET is missing.");
-
     return NextResponse.json(
       { error: "Webhook is not configured." },
       { status: 503 }
     );
   }
 
-  // Read the untouched body before parsing JSON.
   const rawBody = await request.text();
 
-  const validSignature = verifySignature(
-    rawBody,
-    request.headers.get("Berrapay-Signature"),
-    secret
-  );
-
-  if (!validSignature) {
+  if (
+    !verifySignature(
+      rawBody,
+      request.headers.get("Berrapay-Signature"),
+      secret
+    )
+  ) {
     return NextResponse.json(
       { error: "Invalid webhook signature." },
       { status: 400 }
@@ -110,12 +103,10 @@ export async function POST(request: Request) {
     typeof checkout?.id !== "string" ||
     typeof checkout?.reference !== "string" ||
     checkout?.status !== "paid" ||
-    checkout?.currency !== "GHS" ||
-    Number(checkout?.amount) !== 50 ||
-    Number(checkout?.amount_paid) !== 50
+    checkout?.currency !== "GHS"
   ) {
     return NextResponse.json(
-      { error: "Payment details did not match." },
+      { error: "Invalid payment details." },
       { status: 400 }
     );
   }
@@ -127,7 +118,34 @@ export async function POST(request: Request) {
   try {
     await client.query("BEGIN");
 
-    // Prevent processing the same Berrapay event twice.
+    const orderResult = await client.query(
+      `SELECT *
+       FROM payment_orders
+       WHERE reference = $1
+       FOR UPDATE`,
+      [checkout.reference]
+    );
+
+    const order = orderResult.rows[0];
+
+    if (
+      !order ||
+      Number(order.amount) !== Number(checkout.amount) ||
+      Number(order.amount) !== Number(checkout.amount_paid) ||
+      order.currency !== checkout.currency ||
+      (
+        order.checkout_id &&
+        order.checkout_id !== checkout.id
+      )
+    ) {
+      await client.query("ROLLBACK");
+
+      return NextResponse.json(
+        { error: "Payment does not match an order." },
+        { status: 400 }
+      );
+    }
+
     const inserted = await client.query(
       `INSERT INTO berrapay_events (event_id, event_type)
        VALUES ($1, $2)
@@ -145,34 +163,55 @@ export async function POST(request: Request) {
       });
     }
 
-    const orderResult = await client.query(
-      `SELECT id, user_id, amount, currency, status, checkout_id
-       FROM payment_orders
-       WHERE reference = $1
-       FOR UPDATE`,
-      [checkout.reference]
-    );
-
-    const order = orderResult.rows[0];
-
-    if (
-      !order ||
-      Number(order.amount) !== 50 ||
-      order.currency !== "GHS" ||
-      (
-        order.checkout_id &&
-        order.checkout_id !== checkout.id
-      )
-    ) {
-      await client.query("ROLLBACK");
-
-      return NextResponse.json(
-        { error: "Order not found or checkout mismatch." },
-        { status: 404 }
-      );
-    }
-
     if (order.status !== "paid") {
+      if (
+        order.purpose === "dashboard" &&
+        Number(order.amount) === 50
+      ) {
+        await client.query(
+          `UPDATE users
+           SET has_lifetime_access = TRUE
+           WHERE id = $1`,
+          [order.user_id]
+        );
+      } else if (
+        order.purpose === "feature" &&
+        Number(order.amount) === 200 &&
+        typeof order.feature_key === "string"
+      ) {
+        await client.query(
+          `INSERT INTO feature_subscriptions
+           (user_id, feature_key, starts_at, expires_at, payment_order_id)
+           VALUES (
+             $1,
+             $2,
+             NOW(),
+             NOW() + INTERVAL '7 days',
+             $3
+           )
+           ON CONFLICT (user_id, feature_key)
+           DO UPDATE SET
+             starts_at = CASE
+               WHEN feature_subscriptions.expires_at > NOW()
+               THEN feature_subscriptions.starts_at
+               ELSE NOW()
+             END,
+             expires_at = GREATEST(
+               feature_subscriptions.expires_at,
+               NOW()
+             ) + INTERVAL '7 days',
+             payment_order_id = EXCLUDED.payment_order_id`,
+          [order.user_id, order.feature_key, order.id]
+        );
+      } else {
+        await client.query("ROLLBACK");
+
+        return NextResponse.json(
+          { error: "Unsupported payment order." },
+          { status: 400 }
+        );
+      }
+
       await client.query(
         `UPDATE payment_orders
          SET status = 'paid',
@@ -181,13 +220,6 @@ export async function POST(request: Request) {
          WHERE id = $1`,
         [order.id]
       );
-
-      await client.query(
-        `UPDATE users
-         SET has_lifetime_access = TRUE
-         WHERE id = $1`,
-        [order.user_id]
-      );
     }
 
     await client.query("COMMIT");
@@ -195,8 +227,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
-
-    console.error("Berrapay webhook processing error:", error);
+    console.error("Webhook error:", error);
 
     return NextResponse.json(
       { error: "Webhook processing failed." },
