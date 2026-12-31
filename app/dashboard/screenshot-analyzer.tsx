@@ -5,10 +5,12 @@ import { useRef, useState } from "react";
 
 type Props = {
   hasAccess: boolean;
+  hasSubscription: boolean;
 };
 
 export default function ScreenshotAnalyzer({
-  hasAccess
+  hasAccess,
+  hasSubscription,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -30,11 +32,7 @@ export default function ScreenshotAnalyzer({
       return;
     }
 
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(
-        next.type
-      )
-    ) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(next.type)) {
       setFile(null);
       setPreview("");
       setError("Please select a JPG, PNG or WebP image.");
@@ -53,7 +51,7 @@ export default function ScreenshotAnalyzer({
   }
 
   async function analyse() {
-    if (!file || !hasAccess || loading) return;
+    if (!file || !hasAccess || !hasSubscription || loading) return;
 
     setLoading(true);
     setError("");
@@ -65,7 +63,7 @@ export default function ScreenshotAnalyzer({
 
       const response = await fetch("/api/analyze", {
         method: "POST",
-        body
+        body,
       });
 
       const data = await response.json();
@@ -93,20 +91,23 @@ export default function ScreenshotAnalyzer({
         padding: 24,
         borderRadius: 16,
         background: "#111b30",
-        border: "1px solid #263d5a"
+        border: "1px solid #263d5a",
       }}
     >
-      <h2>SportyBet screenshot analysis</h2>
+      <h2>AI Virtual Analyst</h2>
 
       <p style={{ color: "#a9bad0", lineHeight: 1.7 }}>
-        Upload your betting slip screenshot.
-        PREDICTPRO AI will read the selections and
-        explain the potential risks.
+        Upload your betting slip screenshot for detailed AI analysis
+        of visible fixtures, markets, selections and odds.
       </p>
 
       {!hasAccess ? (
         <p style={{ color: "#f0c36b" }}>
-          Activate your GH₵50 lifetime membership
+          Activate your GH₵50 lifetime dashboard membership first.
+        </p>
+      ) : !hasSubscription ? (
+        <p style={{ color: "#f0c36b" }}>
+          Subscribe to AI Virtual Analyst for GH₵200 per 7 days
           to unlock screenshot analysis.
         </p>
       ) : (
@@ -122,7 +123,7 @@ export default function ScreenshotAnalyzer({
               display: "block",
               width: "100%",
               margin: "18px 0",
-              color: "#dce8f8"
+              color: "#dce8f8",
             }}
           />
 
@@ -136,7 +137,7 @@ export default function ScreenshotAnalyzer({
                   maxWidth: "100%",
                   maxHeight: 420,
                   objectFit: "contain",
-                  borderRadius: 10
+                  borderRadius: 10,
                 }}
               />
             </div>
@@ -147,20 +148,16 @@ export default function ScreenshotAnalyzer({
             onClick={analyse}
             disabled={!file || loading}
             style={{
-              background:
-                !file || loading ? "#40536e" : "#287df1",
+              background: !file || loading ? "#40536e" : "#287df1",
               color: "white",
               border: 0,
               borderRadius: 9,
               padding: "13px 20px",
               fontWeight: 700,
-              cursor:
-                !file || loading ? "not-allowed" : "pointer"
+              cursor: !file || loading ? "not-allowed" : "pointer",
             }}
           >
-            {loading
-              ? "Analysing screenshot..."
-              : "Analyse screenshot"}
+            {loading ? "Analysing screenshot..." : "Analyse screenshot"}
           </button>
         </>
       )}
@@ -178,18 +175,16 @@ export default function ScreenshotAnalyzer({
             padding: 20,
             borderRadius: 12,
             background: "#09182a",
-            border: "1px solid #344b67"
+            border: "1px solid #344b67",
           }}
         >
-          <h3 style={{ color: "#79baff" }}>
-            Your AI analysis
-          </h3>
+          <h3 style={{ color: "#79baff" }}>Your AI analysis</h3>
 
           <div
             style={{
               whiteSpace: "pre-wrap",
               lineHeight: 1.8,
-              color: "#e3ecf8"
+              color: "#e3ecf8",
             }}
           >
             {analysis}
@@ -202,12 +197,12 @@ export default function ScreenshotAnalyzer({
           marginTop: 18,
           color: "#8298b4",
           fontSize: 12,
-          lineHeight: 1.6
+          lineHeight: 1.6,
         }}
       >
-        Screenshots are processed for analysis and are
-        not saved by this feature. AI readings can be
-        wrong. No prediction is guaranteed.
+        Screenshots are processed for analysis and are not saved
+        by this feature. AI readings can be wrong. No prediction
+        is guaranteed.
       </p>
     </section>
   );
