@@ -1,0 +1,163 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px 16px;
+  background:
+    radial-gradient(circle at top, #142b54 0%, #080d1b 55%);
+  color: white;
+}
+
+.card {
+  width: 100%;
+  max-width: 440px;
+  padding: 34px;
+  border: 1px solid #263754;
+  border-radius: 20px;
+  background: rgba(15, 25, 45, 0.96);
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.35);
+}
+
+.brand {
+  display: inline-block;
+  color: white;
+  font-size: 21px;
+  font-weight: 900;
+  text-decoration: none;
+  letter-spacing: 1px;
+  margin-bottom: 28px;
+}
+
+.brand span {
+  color: #4389ff;
+}
+
+.card h1 {
+  font-size: 28px;
+  margin: 0 0 10px;
+}
+
+.subtitle {
+  color: #9eacc3;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+
+.googleButton,
+.submitButton {
+  width: 100%;
+  height: 49px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.googleButton {
+  color: white;
+  background: #17243a;
+  border: 1px solid #354766;
+}
+
+.googleIcon {
+  font-weight: 900;
+  color: #4285f4;
+  margin-right: 10px;
+}
+
+.separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #71819a;
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin: 25px 0;
+}
+
+.separator::before,
+.separator::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #293951;
+}
+
+.card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.card label {
+  font-size: 13px;
+  margin: 0 0 8px;
+  color: #dce5f5;
+}
+
+.card input {
+  height: 47px;
+  padding: 0 13px;
+  border: 1px solid #34445e;
+  border-radius: 9px;
+  background: #0b1425;
+  color: white;
+  outline: none;
+  margin-bottom: 19px;
+  font-size: 14px;
+}
+
+.card input:focus {
+  border-color: #4389ff;
+}
+
+.submitButton {
+  border: 0;
+  background: #2875ff;
+  color: white;
+  margin-top: 5px;
+}
+
+.googleButton:disabled,
+.submitButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.message {
+  color: #ffb6b6;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 15px;
+}
+
+.switch {
+  text-align: center;
+  color: #9eacc3;
+  font-size: 13px;
+  margin-top: 25px;
+}
+
+.switch a {
+  color: #5b9aff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.terms {
+  color: #71819a;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+  margin-top: 25px;
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 25px 20px;
+  }
+
+  .card h1 {
+    font-size: 24px;
+  }
+}
