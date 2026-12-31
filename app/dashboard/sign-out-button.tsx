@@ -1,8 +1,8 @@
+
 "use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 
 export default function SignOutButton() {
   const router = useRouter();
@@ -11,11 +11,21 @@ export default function SignOutButton() {
   async function signOut() {
     setLoading(true);
 
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+      });
 
-    router.replace("/login");
-    router.refresh();
+      if (!response.ok) {
+        throw new Error("Sign out failed.");
+      }
+
+      router.replace("/login");
+      router.refresh();
+    } catch {
+      setLoading(false);
+      alert("Unable to sign out. Please try again.");
+    }
   }
 
   return (
@@ -28,7 +38,7 @@ export default function SignOutButton() {
         border: 0,
         borderRadius: 9,
         padding: "12px 22px",
-        cursor: "pointer"
+        cursor: "pointer",
       }}
     >
       {loading ? "Signing out..." : "Sign out"}
